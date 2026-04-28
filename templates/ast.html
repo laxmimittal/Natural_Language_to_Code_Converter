@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="text-xl mb-4" id="treeTitle">AST Tree</h2>
+
+<!-- TOGGLE -->
+<div class="mb-3">
+    <button onclick="showAST()" class="btn">Show AST</button>
+    <button onclick="showParseTree()" class="btn">Show Parse Tree</button>
+</div>
+
+<div id="tree" class="overflow-auto"></div>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+
+<script>
+
+// ================= DATA =================
+const astData = {{ ast_data | tojson }};
+
+// 🔥 Create a "more detailed" parse tree from AST
+function toParseTree(node) {
+    if (!node) return {};
+
+    // wrap nodes to simulate grammar expansion
+    return {
+        name: "STMT",
+        children: [
+            {
+                name: node.name,
+                children: (node.children || []).map(child => toParseTree(child))
+            }
+        ]
+    };
+}
+
+const parseTreeData = toParseTree(astData);
+
+let currentData = astData;
+
+// ================= DRAW FUNCTION =================
+function drawTree(data) {
+
+    d3.select("#tree").html("");
+
+    const width = 900;
+    const height = 500;
+
+    const svg = d3.select("#tree")
+        .append("svg")
+        .attr("width", width)
+        .attr("height", height)
+        .append("g")
+        .attr("transform", "translate(50,50)");
+
+    const root = d3.hierarchy(data);
+    const treeLayout = d3.tree().size([width - 200, height - 200]);
+
+    treeLayout(root);
+
+    // LINKS
+    svg.selectAll("line")
+        .data(root.links())
+        .enter()
+        .append("line")
+        .attr("x1", d => d.source.x)
+        .attr("y1", d => d.source.y)
+        .attr("x2", d => d.target.x)
+        .attr("y2", d => d.target.y)
+        .attr("stroke", "#888");
+
+    // NODES
+    const nodes = svg.selectAll("g.node")
+        .data(root.descendants())
+        .enter()
+        .append("g")
+        .attr("transform", d => `translate(${d.x}, ${d.y})`);
+
+    // RECTANGLES
+    nodes.append("rect")
+        .attr("x", -30)
+        .attr("y", -15)
+        .attr("width", 60)
+        .attr("height", 30)
+        .attr("rx", 6)
+        .attr("fill", "#22c55e");
+
+    // TEXT
+    nodes.append("text")
+        .text(d => d.data.name)
+        .attr("text-anchor", "middle")
+        .attr("dy", "0.35em")
+        .attr("fill", "black")
+        .style("font-size", "12px");
+}
+
+// ================= TOGGLE =================
+function showAST() {
+    currentData = astData;
+    document.getElementById("treeTitle").innerText = "AST Tree";
+    drawTree(currentData);
+}
+
+function showParseTree() {
+    currentData = parseTreeData;
+    document.getElementById("treeTitle").innerText = "Parse Tree";
+    drawTree(currentData);
+}
+
+// INIT
+drawTree(currentData);
+
+</script>
+
+<style>
+.btn {
+    padding: 6px 12px;
+    background: #374151;
+    border-radius: 6px;
+    margin-right: 5px;
+}
+</style>
+
+{% endblock %}

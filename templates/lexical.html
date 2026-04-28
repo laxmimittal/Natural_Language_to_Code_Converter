@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="text-xl mb-4">Lexical Analysis</h2>
+
+{% if tokens %}
+<table class="w-full border border-gray-700">
+
+    <tr class="bg-gray-700">
+        <th class="p-2">Lexeme</th>
+        <th class="p-2">Token Type</th>
+    </tr>
+
+    {% for token in tokens %}
+    <tr class="border-t border-gray-600">
+        
+        <!-- ✅ SHOW LEXEME -->
+        <td class="p-2">{{ token[0] }}</td>
+
+        <!-- ✅ SHOW TOKEN TYPE DIRECTLY -->
+        <td class="p-2">{{ token[1] }}</td>
+
+    </tr>
+    {% endfor %}
+
+</table>
+{% else %}
+<p class="text-yellow-400">⚠ No tokens available</p>
+{% endif %}
+
+{% endblock %}

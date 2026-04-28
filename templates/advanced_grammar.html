@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Advanced Grammar Processing</h2>
+
+<h3>Productions (After LR Removal + Factoring)</h3>
+<pre>{{ productions }}</pre>
+
+
+
+<h3>Parsing Table</h3>
+<pre>{{ table }}</pre>
+
+{% if conflicts %}
+<div style="color:red;">
+    LL(1) Conflicts Detected: {{ conflicts }}
+</div>
+{% else %}
+<div class="success">
+    Grammar is LL(1) – No conflicts detected.
+</div>
+{% endif %}
+
+{% endblock %}

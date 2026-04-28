@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+
+<form action="/process" method="POST">
+
+    {% if followup %}
+        <div class="mb-4 text-yellow-300">
+            <p>👉 Provide input for <b>{{ intent }}</b></p>
+        </div>
+
+        {% if required == 2 %}
+            <input type="text" name="num1"
+                   class="p-3 w-full bg-gray-700 rounded mb-2"
+                   placeholder="Enter first number">
+
+            <input type="text" name="num2"
+                   class="p-3 w-full bg-gray-700 rounded mb-2"
+                   placeholder="Enter second number">
+
+        {% elif required == 1 %}
+            <input type="text" name="value"
+                   class="p-3 w-full bg-gray-700 rounded mb-2"
+                   placeholder="Enter value">
+        {% endif %}
+
+        <!-- hidden intent -->
+        <input type="hidden" name="intent" value="{{ intent }}">
+
+    {% else %}
+
+        <input type="text" name="instruction"
+               class="p-3 w-full bg-gray-700 rounded"
+               placeholder="Enter instruction (e.g. find sum of two numbers)">
+
+    {% endif %}
+
+    <button class="mt-4 bg-green-500 px-4 py-2 rounded">
+        Run Compiler
+    </button>
+
+</form>
+
+<script>
+// auto redirect flow after process
+if (window.location.pathname === "/lexical") {
+    setTimeout(() => window.location.href = "/syntax", 1000);
+}
+if (window.location.pathname === "/syntax") {
+    setTimeout(() => window.location.href = "/semantic", 1000);
+}
+if (window.location.pathname === "/semantic") {
+    setTimeout(() => window.location.href = "/ast", 1000);
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="text-xl mb-4">Syntax Analysis</h2>
+
+{% if ast %}
+
+<div class="bg-gray-800 p-4 rounded space-y-2">
+
+    <!-- 🔹 LOOP STRUCTURE -->
+    {% if ast.type == "even_loop" %}
+
+        <p><span class="text-blue-400">Type:</span> FOR LOOP (Even Numbers)</p>
+        <p><span class="text-blue-400">Variable:</span> {{ ast.var }}</p>
+        <p><span class="text-blue-400">Start:</span> {{ ast.start }}</p>
+        <p><span class="text-blue-400">End:</span> {{ ast.end }}</p>
+
+        <div class="mt-3 p-3 bg-gray-900 rounded">
+            <p class="text-green-400">Derived Structure:</p>
+            <pre>
+FOR {{ ast.var }} = {{ ast.start }} TO {{ ast.end }}
+    IF {{ ast.var }} % 2 == 0
+        PRINT {{ ast.var }}
+            </pre>
+        </div>
+
+    <!-- 🔹 BINARY OPERATIONS -->
+    {% elif ast.type in ["add","sub","mul","div","power"] %}
+
+        <p><span class="text-blue-400">Operation:</span> {{ ast.type|upper }}</p>
+        <p><span class="text-blue-400">Operand 1:</span> {{ ast.a }}</p>
+        <p><span class="text-blue-400">Operand 2:</span> {{ ast.b }}</p>
+
+        <div class="mt-3 p-3 bg-gray-900 rounded">
+            <pre>{{ ast.a }} {{ ast.type }} {{ ast.b }}</pre>
+        </div>
+
+    <!-- 🔹 MAX / MIN -->
+    {% elif ast.type in ["max","min"] %}
+
+        <p><span class="text-blue-400">Operation:</span> {{ ast.type|upper }}</p>
+        <p>{{ ast.type }}({{ ast.a }}, {{ ast.b }})</p>
+
+    <!-- 🔹 SINGLE VALUE OPS -->
+    {% elif ast.type in ["factorial","prime","even_odd"] %}
+
+        <p><span class="text-blue-400">Operation:</span> {{ ast.type|upper }}</p>
+        <p><span class="text-blue-400">Value:</span> {{ ast.n }}</p>
+
+    <!-- 🔹 PALINDROME -->
+    {% elif ast.type == "palindrome" %}
+
+        <p><span class="text-blue-400">Check:</span> Palindrome</p>
+        <p><span class="text-blue-400">Input:</span> {{ ast.s }}</p>
+
+    <!-- 🔹 LOOP PRINT -->
+    {% elif ast.type == "loop_print" %}
+
+        <p><span class="text-blue-400">Loop Count:</span> {{ ast.count }}</p>
+        <p><span class="text-blue-400">Message:</span> {{ ast.msg }}</p>
+
+        <div class="mt-3 p-3 bg-gray-900 rounded">
+            <pre>
+FOR i = 1 TO {{ ast.count }}
+    PRINT "{{ ast.msg }}"
+            </pre>
+        </div>
+
+    <!-- 🔹 FALLBACK -->
+    {% else %}
+        <pre>{{ ast }}</pre>
+    {% endif %}
+
+</div>
+
+{% else %}
+<p class="text-yellow-400">⚠ No syntax tree generated</p>
+{% endif %}
+
+{% endblock %}

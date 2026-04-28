@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="text-xl mb-4">Parsing Table (LL(1))</h2>
+
+{% if table %}
+<table class="w-full border border-gray-700">
+
+    {% for row in table %}
+    <tr class="border-t border-gray-600">
+        {% for col in row %}
+        <td class="p-2 text-center">
+            {{ col }}
+        </td>
+        {% endfor %}
+    </tr>
+    {% endfor %}
+
+</table>
+{% else %}
+<p class="text-yellow-400">⚠ No parsing table available</p>
+{% endif %}
+
+{% endblock %}

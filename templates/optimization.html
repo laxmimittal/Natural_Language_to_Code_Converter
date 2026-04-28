@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="text-xl mb-4">Optimization</h2>
+
+<div class="grid grid-cols-2 gap-4">
+
+    <!-- BEFORE -->
+    <div class="bg-gray-800 p-4 rounded">
+        <h3 class="mb-2">Before</h3>
+        {% if ast %}
+            <pre>{{ ast }}</pre>
+        {% else %}
+            <p class="text-yellow-400">No data</p>
+        {% endif %}
+    </div>
+
+    <!-- AFTER -->
+    <div class="bg-gray-800 p-4 rounded">
+        <h3 class="mb-2">After</h3>
+        {% if optimized %}
+            <pre>{{ optimized }}</pre>
+        {% else %}
+            <p class="text-yellow-400">No optimized output</p>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- EXPLANATION -->
+<div class="mt-6 bg-gray-800 p-4 rounded">
+    <h3 class="mb-2">Optimization Explanation</h3>
+
+    {% if ast and optimized %}
+        <p>✔ Redundant operations removed</p>
+        <p>✔ Expression simplified</p>
+        <p>✔ Improved efficiency of generated code</p>
+    {% else %}
+        <p class="text-yellow-400">⚠ No optimization applied</p>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="text-xl mb-4">Target Code Generation</h2>
+
+<h3 class="mt-4">Python Code</h3>
+{% if python %}
+<pre class="bg-gray-800 p-4 rounded">{{ python }}</pre>
+{% else %}
+<p class="text-yellow-400">⚠ No Python code generated</p>
+{% endif %}
+
+<h3 class="mt-4">C Code</h3>
+{% if c %}
+<pre class="bg-gray-800 p-4 rounded">{{ c }}</pre>
+{% else %}
+<p class="text-yellow-400">⚠ No C code generated</p>
+{% endif %}
+
+{% endblock %}

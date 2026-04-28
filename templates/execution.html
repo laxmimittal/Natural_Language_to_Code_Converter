@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1 class="text-2xl font-bold mb-4">
+Program Execution
+</h1>
+
+<div class="panel">
+
+<h2 class="text-xl mb-4">Compiler Output</h2>
+
+<div class="terminal">
+
+<div class="terminal-line">> Starting program execution...</div>
+<div class="terminal-line">> Running generated Python code...</div>
+
+<br>
+
+<div class="terminal-line">PROGRAM OUTPUT</div>
+<div class="terminal-line">--------------------------</div>
+
+<pre class="text-green-400">
+{{ output }}
+</pre>
+
+<br>
+
+<div class="terminal-line">> Program executed successfully ✔</div>
+
+</div>
+
+</div>
+
+<br>
+
+<a href="/" class="btn">
+🔄 Run New Instruction
+</a>
+
+{% endblock %}

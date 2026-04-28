@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        .fade-enter {
+            opacity: 0;
+            transform: translateX(40px);
+        }
+        .fade-enter-active {
+            opacity: 1;
+            transform: translateX(0);
+            transition: all 0.4s ease;
+        }
+        .fade-exit {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .fade-exit-active {
+            opacity: 0;
+            transform: translateX(-40px);
+            transition: all 0.4s ease;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-white flex">
+
+<!-- SIDEBAR -->
+<aside class="w-64 h-screen bg-gray-800 p-5 fixed">
+    <h1 class="text-xl font-bold mb-6">⚙ Compiler</h1>
+
+    {% for name, route in pipeline_steps %}
+    <a href="{{ route }}"
+       class="block p-2 rounded mb-2
+       {% if request.path == route %}
+           bg-green-500
+       {% else %}
+           hover:bg-gray-700
+       {% endif %}">
+        {{ name }}
+    </a>
+    {% endfor %}
+</aside>
+
+<!-- MAIN -->
+<main class="ml-64 p-6 w-full">
+
+{% set current = step_index.get(request.path, 0) %}
+{% set total = pipeline_steps|length %}
+{% set progress = (current / (total - 1)) * 100 %}
+
+<!-- PROGRESS BAR -->
+<div class="w-full bg-gray-700 h-3 rounded mb-6 overflow-hidden">
+    <div class="bg-green-500 h-3 rounded transition-all duration-500"
+         style="width: {{ progress }}%">
+    </div>
+</div>
+
+<!-- STEPPER -->
+<div class="flex flex-wrap gap-2 mb-6">
+    {% for name, route in pipeline_steps %}
+    {% set idx = loop.index0 %}
+    <span class="px-3 py-1 rounded-full text-sm
+    {% if idx < current %}
+        bg-green-700
+    {% elif idx == current %}
+        bg-green-500
+    {% else %}
+        bg-gray-700
+    {% endif %}">
+        {{ name }}
+    </span>
+    {% endfor %}
+</div>
+
+<!-- CONTENT -->
+<div id="page-content" class="bg-gray-800 p-6 rounded-xl mb-6 fade-enter">
+    {% block content %}{% endblock %}
+</div>
+
+<!-- NAVIGATION + AUTOPLAY -->
+<div class="flex justify-between items-center">
+
+    {% if current > 0 %}
+    <a href="{{ pipeline_steps[current-1][1] }}"
+       class="nav-btn bg-gray-600 px-4 py-2 rounded hover:bg-gray-500">
+        ⬅ Back
+    </a>
+    {% else %}
+    <div></div>
+    {% endif %}
+
+    <div class="flex items-center gap-3">
+
+        {% if current < total - 1 %}
+        <a href="{{ pipeline_steps[current+1][1] }}"
+           class="nav-btn bg-green-500 px-4 py-2 rounded hover:bg-green-600">
+            Next ➡
+        </a>
+        {% endif %}
+
+        <!-- AUTO PLAY CONTROLS -->
+        <button onclick="startAutoPlay()"
+            class="bg-green-500 px-4 py-2 rounded hover:bg-green-600">
+            ▶ Auto Play
+        </button>
+
+        <button onclick="pauseAutoPlay()"
+            class="bg-red-500 px-4 py-2 rounded hover:bg-red-600">
+            ⏸ Pause
+        </button>
+
+        <span id="auto-status" class="text-sm text-gray-300">
+            Stopped
+        </span>
+
+    </div>
+
+</div>
+
+<!-- EXTRA FEATURES -->
+<div class="flex gap-3 mb-4 mt-4">
+    <a href="/parsing-trace"
+       class="bg-purple-500 px-4 py-2 rounded hover:bg-purple-600">
+        📊 Parsing Trace
+    </a>
+</div>
+
+<script src="/static/js/animation.js"></script>
+
+<!-- AUTO PLAY SCRIPT -->
+<script>
+let autoPlay = false;
+let timer = null;
+
+function startAutoPlay() {
+    autoPlay = true;
+    localStorage.setItem("autoplay", "true");
+    document.getElementById("auto-status").innerText = "Running...";
+    runNextStep();
+}
+
+function pauseAutoPlay() {
+    autoPlay = false;
+    localStorage.setItem("autoplay", "false");
+    document.getElementById("auto-status").innerText = "Paused";
+    if (timer) clearTimeout(timer);
+}
+
+function runNextStep() {
+
+    if (!autoPlay) return;
+
+    const steps = {{ pipeline_steps | tojson }};
+    const currentPath = window.location.pathname;
+
+    let currentIndex = steps.findIndex(s => s[1] === currentPath);
+
+    if (currentIndex === -1 || currentIndex >= steps.length - 1) {
+        document.getElementById("auto-status").innerText = "Finished";
+        localStorage.setItem("autoplay", "false");
+        autoPlay = false;
+        return;
+    }
+
+    timer = setTimeout(() => {
+        window.location.href = steps[currentIndex + 1][1];
+    }, 3000); //  3 seconds
+}
+
+window.onload = function () {
+    const isRunning = localStorage.getItem("autoplay");
+
+    if (isRunning === "true") {
+        autoPlay = true;
+        document.getElementById("auto-status").innerText = "Running...";
+        runNextStep();
+    }
+};
+</script>
+
+</main>
+
+</body>
+</html>

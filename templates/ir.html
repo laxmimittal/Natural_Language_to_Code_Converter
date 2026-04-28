@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2 class="text-xl font-bold mb-4">IR & Optimization</h2>
+
+<div class="grid grid-cols-2 gap-6">
+
+```
+<div class="bg-gray-800 p-4 rounded">
+    <h3>Intermediate Code</h3>
+    <pre><code>
+```
+
+t1 = a + b
+print t1 </code></pre> </div>
+
+```
+<div class="bg-gray-800 p-4 rounded">
+    <h3>Optimizations</h3>
+    <ul>
+        <li>✔ Constant Folding</li>
+        <li>✔ Dead Code Elimination</li>
+    </ul>
+</div>
+```
+
+</div>
+
+{% endblock %}

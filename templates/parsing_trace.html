@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="text-2xl mb-4 font-semibold">Animated Parsing (Step-by-Step)</h2>
+
+{% if steps %}
+
+<!-- TOP SECTION -->
+<div class="grid grid-cols-2 gap-4 mb-4">
+
+    <!-- GRAMMAR -->
+    <div class="bg-gray-800 p-4 rounded">
+        <h3 class="text-green-400 mb-2">Grammar Rule</h3>
+        <p>S → FORLOOP</p>
+        <p>FORLOOP → for ID NUM to NUM print even ID</p>
+    </div>
+
+    <!-- TOKENS -->
+    <div class="bg-gray-800 p-4 rounded">
+        <h3 class="text-blue-400 mb-2">Input Tokens</h3>
+        <div id="tokenRow" class="flex flex-wrap gap-2"></div>
+        <p class="text-green-400 mt-2">Current Token ↑</p>
+    </div>
+
+</div>
+
+<!-- CONTROLS -->
+<div class="flex items-center gap-3 mb-4">
+
+    <button onclick="firstStep()" class="btn">⏮ First</button>
+    <button onclick="prevStep()" class="btn">◀ Prev</button>
+    <button onclick="play()" class="btn bg-green-600">▶ Play</button>
+    <button onclick="pause()" class="btn bg-yellow-600">⏸ Pause</button>
+    <button onclick="nextStep()" class="btn">Next ▶</button>
+
+    <label class="ml-4">Speed:</label>
+    <select id="speed" class="bg-gray-700 p-1 rounded">
+        <option value="1200">0.5x</option>
+        <option value="800" selected>1x</option>
+        <option value="400">2x</option>
+    </select>
+
+    <span class="ml-4 text-gray-400">
+        Step: <span id="stepCounter">1</span> / {{ steps|length }}
+    </span>
+</div>
+
+<!-- MAIN PANELS -->
+<div class="grid grid-cols-3 gap-4 mb-6">
+
+    <!-- STACK -->
+    <div class="bg-gray-800 p-4 rounded">
+        <h3 class="text-purple-400 mb-2">STACK (Top → Right)</h3>
+        <div class="mb-2 text-sm text-gray-400">Top →</div>
+        <div id="stackBox" class="flex flex-wrap gap-2"></div>
+    </div>
+
+    <!-- INPUT -->
+    <div class="bg-gray-800 p-4 rounded">
+        <h3 class="text-blue-400 mb-2">INPUT (Remaining)</h3>
+        <div id="inputBox" class="flex flex-wrap gap-2"></div>
+
+        <div class="mt-3 text-sm text-blue-300">
+            Current Token: <span id="currentToken"></span>
+        </div>
+    </div>
+
+    <!-- ACTION -->
+    <div class="bg-gray-800 p-4 rounded">
+        <h3 class="text-yellow-400 mb-2">ACTION</h3>
+        <div id="actionBox" class="mb-2"></div>
+
+        <h3 class="text-orange-400 mt-4">Applied Rule</h3>
+        <div id="ruleBox"></div>
+    </div>
+
+</div>
+
+<!-- TABLE -->
+<div class="bg-gray-800 p-4 rounded">
+    <h3 class="mb-2 text-gray-300">Parsing Trace</h3>
+
+    <table class="w-full text-sm">
+        <tr class="bg-gray-700">
+            <th class="p-2">Step</th>
+            <th class="p-2">Stack</th>
+            <th class="p-2">Input</th>
+            <th class="p-2">Action</th>
+        </tr>
+
+        {% for step in steps %}
+        <tr class="border-t border-gray-600">
+            <td class="p-2">{{ loop.index }}</td>
+            <td class="p-2">{{ step.stack }}</td>
+            <td class="p-2">{{ step.input }}</td>
+            <td class="p-2">{{ step.action }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% else %}
+<p class="text-yellow-400">⚠ No parsing trace available</p>
+{% endif %}
+
+<script>
+let steps = {{ steps|tojson }};
+let current = 0;
+let interval = null;
+
+// INITIAL TOKENS
+function renderTokens() {
+    let tokens = steps[0].input;
+    let html = "";
+
+    tokens.forEach((t, i) => {
+        html += `<span id="tok${i}" class="px-2 py-1 bg-gray-700 rounded">${t}</span>`;
+    });
+
+    document.getElementById("tokenRow").innerHTML = html;
+}
+
+// RENDER STEP
+function renderStep() {
+    let step = steps[current];
+
+    document.getElementById("stepCounter").innerText = current + 1;
+
+    // STACK
+    let stackHTML = "";
+    step.stack.forEach((item, i) => {
+        let cls = "px-2 py-1 bg-gray-700 rounded";
+
+        if (i === step.stack.length - 1) {
+            cls += " border-2 border-purple-400";
+        }
+
+        stackHTML += `<span class="${cls}">${item}</span>`;
+    });
+    document.getElementById("stackBox").innerHTML = stackHTML;
+
+    // INPUT
+    let inputHTML = "";
+    step.input.forEach((item, i) => {
+        let cls = "px-2 py-1 bg-gray-700 rounded";
+
+        if (i === 0) {
+            cls += " border-2 border-green-400";
+        }
+
+        inputHTML += `<span class="${cls}">${item}</span>`;
+    });
+
+    document.getElementById("inputBox").innerHTML = inputHTML;
+    document.getElementById("currentToken").innerText = step.input[0] || "$";
+
+    // ACTION
+    document.getElementById("actionBox").innerHTML =
+        `<p>${step.action}</p>`;
+
+    // RULE
+    let rule = "";
+    if (step.action.includes("Apply")) {
+        rule = step.action.replace("Apply ", "");
+    }
+    document.getElementById("ruleBox").innerHTML = rule;
+}
+
+// CONTROLS
+function nextStep() {
+    if (current < steps.length - 1) {
+        current++;
+        renderStep();
+    }
+}
+
+function prevStep() {
+    if (current > 0) {
+        current--;
+        renderStep();
+    }
+}
+
+function firstStep() {
+    current = 0;
+    renderStep();
+}
+
+function play() {
+    if (interval) return;
+
+    let speed = document.getElementById("speed").value;
+
+    interval = setInterval(() => {
+        if (current < steps.length - 1) {
+            current++;
+            renderStep();
+        } else {
+            pause();
+        }
+    }, speed);
+}
+
+function pause() {
+    clearInterval(interval);
+    interval = null;
+}
+
+// INIT
+renderTokens();
+renderStep();
+
+</script>
+
+<style>
+.btn {
+    padding: 6px 12px;
+    background: #374151;
+    border-radius: 6px;
+}
+</style>
+
+{% endblock %}

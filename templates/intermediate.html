@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="text-xl mb-4">Intermediate Code (3-Address Code)</h2>
+
+{% if ir and ir|length > 0 %}
+<pre class="bg-gray-800 p-4 rounded">
+{% for line in ir %}
+{{ line }}
+{% endfor %}
+</pre>
+{% else %}
+<p class="text-yellow-400">⚠ No intermediate code available</p>
+{% endif %}
+
+{% endblock %}

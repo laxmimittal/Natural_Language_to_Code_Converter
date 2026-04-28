@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="text-xl mb-4">Semantic Analysis</h2>
+
+<!-- AST -->
+{% if ast %}
+<pre class="bg-gray-800 p-4 rounded mb-4">{{ ast }}</pre>
+{% else %}
+<p class="text-yellow-400">⚠ No AST available</p>
+{% endif %}
+
+<!-- SYMBOL TABLE -->
+<h3 class="text-lg mt-4 mb-2">Symbol Table</h3>
+
+{% if symbol_table and symbol_table|length > 0 %}
+<table class="w-full border border-gray-700">
+
+    <tr class="bg-gray-700">
+        <th class="p-2">Variable</th>
+        <th class="p-2">Type</th>
+        <th class="p-2">Value</th>
+        <th class="p-2">Scope</th>
+    </tr>
+
+    <!-- 🔥 HANDLE NESTED SYMBOL TABLE -->
+    {% if symbol_table.global is defined or symbol_table.loop_scope is defined %}
+
+        <!-- GLOBAL -->
+        {% if symbol_table.global %}
+            {% for var, data in symbol_table.global.items() %}
+            <tr class="border-t border-gray-600 hover:bg-gray-800">
+                <td class="p-2 text-blue-400">{{ var }}</td>
+                <td class="p-2">{{ data.type if data.type is defined else "-" }}</td>
+                <td class="p-2 text-green-400">{{ data.value if data.value is defined else "-" }}</td>
+                <td class="p-2 text-yellow-400">global</td>
+            </tr>
+            {% endfor %}
+        {% endif %}
+
+        <!-- LOOP -->
+        {% if symbol_table.loop_scope %}
+            {% for var, data in symbol_table.loop_scope.items() %}
+            <tr class="border-t border-gray-600 hover:bg-gray-800">
+                <td class="p-2 text-blue-400">{{ var }}</td>
+                <td class="p-2">{{ data.type if data.type is defined else "-" }}</td>
+                <td class="p-2 text-green-400">-</td>
+                <td class="p-2 text-yellow-400">loop</td>
+            </tr>
+            {% endfor %}
+        {% endif %}
+
+    <!-- 🔁 FALLBACK (OLD FLAT STRUCTURE) -->
+    {% else %}
+        {% for key, value in symbol_table.items() %}
+        <tr class="border-t border-gray-600 hover:bg-gray-800">
+
+            <td class="p-2 text-blue-400">{{ key }}</td>
+
+            <td class="p-2">
+                {% if value is mapping and value.type is defined %}
+                    {{ value.type }}
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+
+            <td class="p-2 text-green-400">
+                {% if value is mapping and value.value is defined %}
+                    {{ value.value }}
+                {% else %}
+                    {{ value }}
+                {% endif %}
+            </td>
+
+            <td class="p-2 text-yellow-400">
+                {% if value is mapping and value.scope is defined %}
+                    {{ value.scope }}
+                {% else %}
+                    global
+                {% endif %}
+            </td>
+
+        </tr>
+        {% endfor %}
+    {% endif %}
+
+</table>
+
+<div class="mt-4 text-sm text-gray-400">
+    Total Symbols:
+    {% if symbol_table.global is defined or symbol_table.loop_scope is defined %}
+        {{ (symbol_table.global|length if symbol_table.global else 0) + 
+           (symbol_table.loop_scope|length if symbol_table.loop_scope else 0) }}
+    {% else %}
+        {{ symbol_table|length }}
+    {% endif %}
+</div>
+
+{% else %}
+<p class="text-yellow-400">⚠ No symbol table available</p>
+{% endif %}
+
+{% endblock %}
